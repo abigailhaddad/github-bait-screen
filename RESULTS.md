@@ -1,6 +1,6 @@
 # Results
 
-Last run 2027-01-01. 163 repositories examined this run, 0 waiting for the next one.
+Last run 2027-01-01. 4 repositories examined this run, 0 waiting for the next one.
 
 **11 flagged so far: 11 still up, 0 gone or blocked.**
 
