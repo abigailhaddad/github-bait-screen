@@ -1,11 +1,11 @@
 """Find GitHub repositories that match download-bait patterns, and record when they disappear.
 
 Reads repository names, descriptions, READMEs and file lists through GitHub's API. Never downloads or runs a file.
-Opens an issue for new flags.
-Needs GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_REPOSITORY_OWNER."""
+Needs GITHUB_TOKEN."""
 import base64
 import csv
 import datetime as dt
+import json
 import os
 import re
 import time
@@ -33,8 +33,6 @@ SEARCHES = [
 ]
 # A repository that only offers releases is often honest, so it needs one of these in its name or description.
 BAIT = re.compile(r"free|crack|cheat|hack|executor|inject|keygen|activator|aimbot|generator", re.IGNORECASE)
-REPORT_FORM = "https://github.com/contact/report-content"
-PER_ISSUE = 100
 DAYS_BACK = 30
 PER_SEARCH = 100
 # The token Actions provides allows 1,000 requests an hour: 3 per new repository, 1 per recheck, 1 per flag.
@@ -46,11 +44,11 @@ NOT_CODE = (".md", ".txt", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".p
 NOT_CODE_NAMES = ("license", "readme", ".gitignore", ".gitattributes")
 LINK = re.compile(r"https?://[^\s)\]\"'>]+\.(?:exe|zip|rar|7z|msi|apk|scr)\b", re.IGNORECASE)
 FLAG_FIELDS = ["repo", "search", "reasons", "repo_created", "account_created", "first_seen", "last_checked", "status",
-               "gone_on"]
+               "gone_on", "verdict"]
 SEEN_FIELDS = ["repo", "pushed_at"]
 FLAGS = "data/flags.csv"
 SEEN = "data/seen.csv"
-RESULTS = "RESULTS.md"
+RUN = "data/run.json"
 
 
 def get(session, path, params=None, allowed=()):
@@ -173,48 +171,8 @@ def screen_new(session, found, flags, seen, today):
         flags[name] = {"repo": name, "search": query, "reasons": "; ".join(why),
                        "repo_created": repo["created_at"][:10],
                        "account_created": owner["created_at"][:10] if owner else "",
-                       "first_seen": today, "last_checked": today, "status": "up", "gone_on": ""}
+                       "first_seen": today, "last_checked": today, "status": "up", "gone_on": "", "verdict": ""}
     return len(new[:NEW_PER_RUN]), max(len(new) - NEW_PER_RUN, 0)
-
-
-def issue_body(rows):
-    """One ready-to-paste report for each newly flagged repository."""
-    parts = [f"Look at each one before reporting it, and don't download anything. Report form: {REPORT_FORM}"]
-    for r in rows:
-        parts.append("```text\n"
-                     f"https://github.com/{r['repo']} may be distributing malware. What I saw: {r['reasons']}. "
-                     f"It came up in a search for {r['search']}. I have not downloaded or run anything from it.\n```")
-    return "\n\n".join(parts)
-
-
-def open_issues(session, repository, owner, rows, today):
-    """Tell the owner about new flags. Assigning the issue to them is what sends the email."""
-    for start in range(0, len(rows), PER_ISSUE):
-        batch = rows[start:start + PER_ISSUE]
-        response = session.post(f"{API}/repos/{repository}/issues", timeout=60, json={
-            "title": f"{len(batch)} new flagged repositories, {today}", "body": issue_body(batch),
-            "assignees": [owner]})
-        response.raise_for_status()
-
-
-def results_page(flags, examined, waiting, today):
-    rows = sorted(flags.values(), key=lambda r: (r["first_seen"], r["repo"]), reverse=True)
-    up = [r for r in rows if r["status"] == "up"]
-    lines = [
-        "# Results", "",
-        f"Last run {today}. {examined} repositories examined this run, {waiting} waiting for the next one.", "",
-        f"**{len(rows)} flagged so far: {len(up)} still up, {len(rows) - len(up)} gone or blocked.**", "",
-        "These match the patterns in the README. Nobody has checked them, and some will be innocent. "
-        "Don't download anything from them. A repository that is gone may have been removed by its owner, not GitHub.",
-        "", "## Still up", "", "| Repository | Found by | Why | Account made | First seen |", "|---|---|---|---|---|",
-    ]
-    lines += [f"| `{r['repo']}` | {r['search']} | {r['reasons']} | {r['account_created']} | {r['first_seen']} |"
-              for r in up]
-    lines += ["", "## Gone or blocked", "", "| Repository | What happened | First seen | Noticed gone |",
-              "|---|---|---|---|"]
-    lines += [f"| `{r['repo']}` | {r['status']} | {r['first_seen']} | {r['gone_on']} |"
-              for r in rows if r["status"] != "up"]
-    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -223,14 +181,11 @@ def main():
     since = (dt.date.today() - dt.timedelta(days=DAYS_BACK)).isoformat()
     flags, seen = read_rows(FLAGS), read_rows(SEEN)
     recheck(session, flags, today)
-    known = set(flags)
     examined, waiting = screen_new(session, candidates(session, since), flags, seen, today)
     write_rows(FLAGS, FLAG_FIELDS, flags)
     write_rows(SEEN, SEEN_FIELDS, seen)
-    with open(RESULTS, "w") as handle:
-        handle.write(results_page(flags, examined, waiting, today))
-    open_issues(session, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REPOSITORY_OWNER"],
-                [flags[name] for name in sorted(set(flags) - known)], today)
+    with open(RUN, "w") as handle:
+        json.dump({"date": today, "examined": examined, "waiting": waiting}, handle)
     print(f"examined {examined}, waiting {waiting}, flagged in total {len(flags)}")
 
 

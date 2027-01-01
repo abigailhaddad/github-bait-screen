@@ -4,19 +4,23 @@ Last run 2027-01-01. 163 repositories examined this run, 0 waiting for the next 
 
 **7 flagged so far: 7 still up, 0 gone or blocked.**
 
-These match the patterns in the README. Nobody has checked them, and some will be innocent. Don't download anything from them. A repository that is gone may have been removed by its owner, not GitHub.
+These match the patterns in the README. The sorting is automatic and will sometimes be wrong. Don't download anything from them. A repository that is gone may have been removed by its owner, not GitHub.
 
 ## Still up
 
-| Repository | Found by | Why | Account made | First seen |
+| Repository | Sorted as | Found by | Why flagged | First seen |
 |---|---|---|---|---|
-| `yourstore23/yoru-hydra` | "gta 6" download | no source code, program or archive in releases | 2025-08-26 | 2027-01-01 |
-| `xenohelpcomponents/Xeno-Executor` | executor roblox download | no source code, 1 program or archive file(s) | 2026-12-07 | 2027-01-01 |
-| `muhammadozodozodov2-ai/FREE_ROBUX` | "free robux" | no source code, 1 program or archive file(s) | 2026-06-28 | 2027-01-01 |
-| `mariosutowicz2-web/Free-Robux` | "free robux" | no source code, 1 program or archive file(s) | 2026-08-02 | 2027-01-01 |
-| `alberto559-cyber/VODKA-FOR-GTA-6-V.0.8.1` | "gta 6" download | no source code, 1 program or archive file(s) | 2026-12-24 | 2027-01-01 |
-| `ajokdfajnoadf/fgadifgkadf789` | "free robux" | no source code, 1 program or archive file(s) | 2024-11-21 | 2027-01-01 |
-| `Vonsek/gta5-to-gta6-asset-converter` | "gta 6" download | no source code, program or archive in releases | 2018-12-03 | 2027-01-01 |
+| `ajokdfajnoadf/fgadifgkadf789` | report | "free robux" | no source code, 1 program or archive file(s) | 2027-01-01 |
+| `alberto559-cyber/VODKA-FOR-GTA-6-V.0.8.1` | report | "gta 6" download | no source code, 1 program or archive file(s) | 2027-01-01 |
+| `mariosutowicz2-web/Free-Robux` | report | "free robux" | no source code, 1 program or archive file(s) | 2027-01-01 |
+| `muhammadozodozodov2-ai/FREE_ROBUX` | report | "free robux" | no source code, 1 program or archive file(s) | 2027-01-01 |
+| `xenohelpcomponents/Xeno-Executor` | report | executor roblox download | no source code, 1 program or archive file(s) | 2027-01-01 |
+| `Vonsek/gta5-to-gta6-asset-converter` | look | "gta 6" download | no source code, program or archive in releases | 2027-01-01 |
+| `yourstore23/yoru-hydra` | look | "gta 6" download | no source code, program or archive in releases | 2027-01-01 |
+
+## Sharing something
+
+Nothing yet.
 
 ## Gone or blocked
 

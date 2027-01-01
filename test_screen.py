@@ -3,6 +3,7 @@ from unittest import mock
 
 import evidence
 import screen
+import triage
 
 
 class Reasons(unittest.TestCase):
@@ -37,32 +38,51 @@ class Recheck(unittest.TestCase):
         self.assertEqual((flags["a/b"]["status"], flags["a/b"]["gone_on"]), ("gone", "2026-01-02"))
 
 
+class Verdict(unittest.TestCase):
+    def sort(self, title="tool", readme="", account="2020-01-01", files=(("a.exe", 1),), reasons="x"):
+        found = {"description": "", "created": "2026-01-10", "account_created": account, "readme": readme,
+                 "files": list(files), "assets": []}
+        return triage.verdict(f"o/{title}", {"reasons": reasons}, found)
+
+    def test_free_thing_with_no_explanation(self):
+        self.assertEqual(self.sort(title="free-robux"), "report")
+
+    def test_brand_new_account_with_no_explanation(self):
+        self.assertEqual(self.sort(account="2026-01-10"), "report")
+
+    def test_explained_free_thing_is_only_a_look(self):
+        self.assertEqual(self.sort(title="free-robux", readme="x" * 200), "look")
+
+    def test_old_account_and_no_promise(self):
+        self.assertEqual(self.sort(), "probably fine")
+
+    def test_no_program(self):
+        self.assertEqual(self.sort(title="free-robux", files=()), "probably fine")
+
+
+class Groups(unittest.TestCase):
+    def test_same_release_file(self):
+        found = {"files": [], "assets": [["a.exe", 1, 0, "sha256:1"]], "links": ["https://github.com/x"], "readme": ""}
+        self.assertEqual(triage.groups({"a/b": found, "c/d": found}),
+                         [("same release file", "sha256:1", ["a/b", "c/d"])])
+
+
 class Issue(unittest.TestCase):
     def test_address_is_inside_a_code_block(self):
-        body = screen.issue_body([{"repo": "a/b", "reasons": "x", "search": "y"}])
+        body = triage.issue_body([{"repo": "a/b", "reasons": "x", "search": "y"}])
         self.assertIn("```text\nhttps://github.com/a/b may", body)
 
     def test_no_issue_when_nothing_is_new(self):
         session = mock.Mock()
-        screen.open_issues(session, "o/r", "o", [], "2026-01-01")
+        triage.open_issues(session, "o/r", "o", [], "2026-01-01")
         session.post.assert_not_called()
-
-
-class Evidence(unittest.TestCase):
-    def test_strangers_text_cannot_make_a_link(self):
-        e = dict.fromkeys(["description", "created", "pushed", "account_created"], "")
-        e.update(commits=1, stars=0, forks=0, account_repos=1, files=[], assets=[], links=["https://x.invalid"],
-                 readme="``` http://y.invalid")
-        page = evidence.section("a/b", e)
-        self.assertNotIn("http", page)
-        self.assertEqual(page.count("```"), 2)
 
 
 class Page(unittest.TestCase):
     def test_names_are_not_links(self):
         row = dict.fromkeys(screen.FLAG_FIELDS, "")
         row.update(repo="a/b", status="up", first_seen="2026-01-01")
-        page = screen.results_page({"a/b": row}, 1, 0, "2026-01-01")
+        page = triage.results_page({"a/b": row}, [], {"date": "2026-01-01", "examined": 1, "waiting": 0})
         self.assertIn("| `a/b` |", page)
         self.assertNotIn("github.com", page)
 

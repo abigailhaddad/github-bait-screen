@@ -16,13 +16,21 @@ A repository made in the last 30 days that matches one of the searches in `scree
 program or archive in its files, or links to one from its README. One that only offers programs in its releases is
 flagged only if its name or description says something like free, crack, cheat or hack.
 
-New flags are posted as an issue assigned to the repository owner, with a report ready to paste for each one.
+## How they are sorted
+
+Only a repository that offers a program, and either promises something like a free or cracked game or comes from an
+account made within a week of it, gets past "probably fine". Of those, one with next to no README is "report" and the
+rest are "look". RESULTS.md also lists repositories that share a release file, a program, an outside site or README text.
+
+New "report" ones are posted as an issue assigned to the repository owner, with text ready to paste for each. The
+sorting is a guess from a few examples. Look before reporting.
 
 ## Run
 
 Actions runs it daily. To run it yourself:
 
     uv venv myenv && uv pip install -p myenv -r requirements.txt
-    GITHUB_TOKEN=... GITHUB_REPOSITORY=you/repo GITHUB_REPOSITORY_OWNER=you myenv/bin/python screen.py
+    export GITHUB_TOKEN=... GITHUB_REPOSITORY=you/repo GITHUB_REPOSITORY_OWNER=you
+    myenv/bin/python screen.py && myenv/bin/python evidence.py && myenv/bin/python triage.py
 
 If your repository is listed and shouldn't be, open an issue.
