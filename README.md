@@ -22,7 +22,7 @@ Only a repository that offers a program, and either promises something like a fr
 account made within a week of it, gets past "probably fine". Of those, one with next to no README is "report" and the
 rest are "look". RESULTS.md also lists repositories that share a release file, a program, an outside site or README text.
 
-New "report" ones are posted as an issue assigned to the repository owner, with text ready to paste for each. The
+New "report" ones are posted as an issue that mentions the repository owner, with text ready to paste for each. The
 sorting is a guess from a few examples. Look before reporting.
 
 ## Run

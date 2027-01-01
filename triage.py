@@ -94,11 +94,11 @@ def issue_body(rows):
 
 
 def open_issues(session, repository, owner, rows, today):
-    """Assigning the issue to the owner is what sends the email."""
+    """A mention puts the whole issue in the email. An assignment sends only a line saying it was assigned."""
     for start in range(0, len(rows), PER_ISSUE):
         batch = rows[start:start + PER_ISSUE]
         response = session.post(f"{screen.API}/repos/{repository}/issues", timeout=60, json={
-            "title": f"{len(batch)} worth reporting, {today}", "body": issue_body(batch), "assignees": [owner]})
+            "title": f"{len(batch)} worth reporting, {today}", "body": f"@{owner}\n\n{issue_body(batch)}"})
         response.raise_for_status()
 
 
