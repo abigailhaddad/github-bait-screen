@@ -1,6 +1,7 @@
 import unittest
 from unittest import mock
 
+import evidence
 import screen
 
 
@@ -41,6 +42,16 @@ class Issue(unittest.TestCase):
         session = mock.Mock()
         screen.open_issues(session, "o/r", "o", [], "2026-01-01")
         session.post.assert_not_called()
+
+
+class Evidence(unittest.TestCase):
+    def test_strangers_text_cannot_make_a_link(self):
+        e = dict.fromkeys(["description", "created", "pushed", "account_created"], "")
+        e.update(commits=1, stars=0, forks=0, account_repos=1, files=[], assets=[], links=["https://x.invalid"],
+                 readme="``` http://y.invalid")
+        page = evidence.section("a/b", e)
+        self.assertNotIn("http", page)
+        self.assertEqual(page.count("```"), 2)
 
 
 class Page(unittest.TestCase):

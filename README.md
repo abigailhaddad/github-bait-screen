@@ -4,7 +4,8 @@ Once a day this searches GitHub for new repositories advertising free game money
 cracked software, and lists the ones that have no source code, only programs or archives to download. Then it keeps
 checking whether they are still there.
 
-Results are in [RESULTS.md](RESULTS.md) and `data/flags.csv`.
+Results are in [RESULTS.md](RESULTS.md) and `data/flags.csv`. What each flagged repository shows is in
+[EVIDENCE.md](EVIDENCE.md).
 
 A listing is not proof of anything. Nobody has checked them and some will be innocent. Don't download from them. The
 screen reads names, descriptions, READMEs and file lists, and never downloads or runs a file.

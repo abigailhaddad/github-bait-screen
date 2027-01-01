@@ -20,9 +20,12 @@ jobs:
       - run: mkdir -p data && myenv/bin/python screen.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: myenv/bin/python evidence.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data RESULTS.md
+          git add data RESULTS.md EVIDENCE.md
           git diff --cached --quiet || git commit -m "Daily results"
           git push

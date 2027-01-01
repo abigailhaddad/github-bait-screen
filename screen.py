@@ -83,13 +83,16 @@ def contents(session, repo):
     name = repo["full_name"]
     tree = get(session, f"/repos/{name}/git/trees/{repo['default_branch']}", {"recursive": "1"}, allowed=(404, 409, 451))
     releases = get(session, f"/repos/{name}/releases", {"per_page": 10}, allowed=(404, 451))
-    readme = get(session, f"/repos/{name}/readme", allowed=(404, 451))
     paths = [item["path"] for item in tree["tree"] if item["type"] == "blob"] if tree else []
     if tree and tree["truncated"]:
         paths.append("too-many-files-to-list.code")
     assets = [asset["name"] for release in releases or [] for asset in release["assets"]]
-    text = base64.b64decode(readme["content"]).decode("utf-8", "replace") if readme else ""
-    return paths, assets, text
+    return paths, assets, contents_readme(session, name)
+
+
+def contents_readme(session, name):
+    readme = get(session, f"/repos/{name}/readme", allowed=(404, 451))
+    return base64.b64decode(readme["content"]).decode("utf-8", "replace") if readme else ""
 
 
 def is_code(path):
@@ -122,6 +125,13 @@ def status(session, name):
         return "blocked"
     response.raise_for_status()
     raise RuntimeError(f"unexpected status {response.status_code} for {name}")
+
+
+def api_session():
+    session = requests.Session()
+    session.headers.update({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                            "Accept": "application/vnd.github+json"})
+    return session
 
 
 def read_rows(path):
@@ -206,9 +216,7 @@ def results_page(flags, examined, waiting, today):
 
 
 def main():
-    session = requests.Session()
-    session.headers.update({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
-                            "Accept": "application/vnd.github+json"})
+    session = api_session()
     today = dt.date.today().isoformat()
     since = (dt.date.today() - dt.timedelta(days=DAYS_BACK)).isoformat()
     flags, seen = read_rows(FLAGS), read_rows(SEEN)
