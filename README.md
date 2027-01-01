@@ -12,13 +12,16 @@ screen reads names, descriptions, READMEs and file lists, and never downloads or
 ## What gets flagged
 
 A repository made in the last 30 days that matches one of the searches in `screen.py`, has no source code, and has a
-program or archive in its files or releases, or links to one from its README.
+program or archive in its files, or links to one from its README. One that only offers programs in its releases is
+flagged only if its name or description says something like free, crack, cheat or hack.
+
+New flags are posted as an issue assigned to the repository owner, with a report ready to paste for each one.
 
 ## Run
 
 Actions runs it daily. To run it yourself:
 
     uv venv myenv && uv pip install -p myenv -r requirements.txt
-    GITHUB_TOKEN=... myenv/bin/python screen.py
+    GITHUB_TOKEN=... GITHUB_REPOSITORY=you/repo GITHUB_REPOSITORY_OWNER=you myenv/bin/python screen.py
 
 If your repository is listed and shouldn't be, open an issue.

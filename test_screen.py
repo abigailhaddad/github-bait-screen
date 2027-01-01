@@ -6,19 +6,22 @@ import screen
 
 class Reasons(unittest.TestCase):
     def test_only_a_zip(self):
-        self.assertTrue(screen.reasons(["README.md", "setup.zip"], [], ""))
+        self.assertTrue(screen.reasons(["README.md", "setup.zip"], [], "", "tool"))
 
     def test_release_only(self):
-        self.assertTrue(screen.reasons(["README.md"], ["Installer.exe"], ""))
+        self.assertTrue(screen.reasons(["README.md"], ["Installer.exe"], "", "free robux"))
 
     def test_readme_link_only(self):
-        self.assertTrue(screen.reasons(["README.md"], [], "[Download](https://example.invalid/a/b.rar)"))
+        self.assertTrue(screen.reasons(["README.md"], [], "[Download](https://example.invalid/a/b.rar)", "tool"))
+
+    def test_honest_looking_release_is_not_flagged(self):
+        self.assertEqual(screen.reasons(["README.md"], ["app.exe"], "", "my-app-releases"), [])
 
     def test_any_source_code_clears_it(self):
-        self.assertEqual(screen.reasons(["main.py", "setup.zip"], ["a.exe"], ""), [])
+        self.assertEqual(screen.reasons(["main.py", "setup.zip"], ["a.exe"], "", "free robux"), [])
 
     def test_readme_and_picture_only(self):
-        self.assertEqual(screen.reasons(["README.md", "a.png", "LICENSE"], [], "https://example.invalid/page"), [])
+        self.assertEqual(screen.reasons(["README.md", "a.png", "LICENSE"], [], "https://example.invalid/page", "free robux"), [])
 
 
 class Recheck(unittest.TestCase):
@@ -27,6 +30,17 @@ class Recheck(unittest.TestCase):
         with mock.patch.object(screen, "status", return_value="gone"):
             screen.recheck(None, flags, "2026-01-02")
         self.assertEqual((flags["a/b"]["status"], flags["a/b"]["gone_on"]), ("gone", "2026-01-02"))
+
+
+class Issue(unittest.TestCase):
+    def test_address_is_inside_a_code_block(self):
+        body = screen.issue_body([{"repo": "a/b", "reasons": "x", "search": "y"}])
+        self.assertIn("```text\nhttps://github.com/a/b may", body)
+
+    def test_no_issue_when_nothing_is_new(self):
+        session = mock.Mock()
+        screen.open_issues(session, "o/r", "o", [], "2026-01-01")
+        session.post.assert_not_called()
 
 
 class Page(unittest.TestCase):

@@ -1,7 +1,8 @@
 """Find GitHub repositories that match download-bait patterns, and record when they disappear.
 
 Reads repository names, descriptions, READMEs and file lists through GitHub's API. Never downloads or runs a file.
-Needs GITHUB_TOKEN."""
+Opens an issue for new flags.
+Needs GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_REPOSITORY_OWNER."""
 import base64
 import csv
 import datetime as dt
@@ -21,7 +22,19 @@ SEARCHES = [
     'executor roblox download in:name,description',
     'crack download photoshop in:name,description',
     '"free download" adobe in:name,description',
+    'aimbot free download in:name,description',
+    'fortnite cheat free in:name,description',
+    'valorant hack free in:name,description',
+    'minecraft hacked client download in:name,description',
+    'keygen download in:name,description',
+    'activator windows office download in:name,description',
+    '"nitro generator" in:name,description',
+    '"free skins" download in:name,description',
 ]
+# A repository that only offers releases is often honest, so it needs one of these in its name or description.
+BAIT = re.compile(r"free|crack|cheat|hack|executor|inject|keygen|activator|aimbot|generator", re.IGNORECASE)
+REPORT_FORM = "https://github.com/contact/report-content"
+PER_ISSUE = 100
 DAYS_BACK = 30
 PER_SEARCH = 100
 # The token Actions provides allows 1,000 requests an hour: 3 per new repository, 1 per recheck, 1 per flag.
@@ -84,7 +97,7 @@ def is_code(path):
     return not (name.endswith(BINARY) or name.endswith(NOT_CODE) or name in NOT_CODE_NAMES)
 
 
-def reasons(paths, assets, readme):
+def reasons(paths, assets, readme, title):
     """Why a repository is flagged. An empty list means it is not. Any source code at all clears it."""
     if any(is_code(path) for path in paths):
         return []
@@ -92,7 +105,7 @@ def reasons(paths, assets, readme):
     files = [p for p in paths if p.lower().endswith(BINARY)]
     if files:
         out.append(f"no source code, {len(files)} program or archive file(s)")
-    if any(a.lower().endswith(BINARY) for a in assets):
+    if BAIT.search(title) and any(a.lower().endswith(BINARY) for a in assets):
         out.append("no source code, program or archive in releases")
     if LINK.search(readme):
         out.append("no source code, README links to a program or archive")
@@ -140,7 +153,7 @@ def screen_new(session, found, flags, seen, today):
     new = [(name, item) for name, item in found.items()
            if name not in flags and seen.get(name, {}).get("pushed_at") != item[1]["pushed_at"]]
     for name, (query, repo) in new[:NEW_PER_RUN]:
-        why = reasons(*contents(session, repo))
+        why = reasons(*contents(session, repo), f"{repo['name']} {repo['description'] or ''}")
         seen[name] = {"repo": name, "pushed_at": repo["pushed_at"]}
         if not why:
             continue
@@ -150,6 +163,26 @@ def screen_new(session, found, flags, seen, today):
                        "account_created": owner["created_at"][:10] if owner else "",
                        "first_seen": today, "last_checked": today, "status": "up", "gone_on": ""}
     return len(new[:NEW_PER_RUN]), max(len(new) - NEW_PER_RUN, 0)
+
+
+def issue_body(rows):
+    """One ready-to-paste report for each newly flagged repository."""
+    parts = [f"Look at each one before reporting it, and don't download anything. Report form: {REPORT_FORM}"]
+    for r in rows:
+        parts.append("```text\n"
+                     f"https://github.com/{r['repo']} may be distributing malware. What I saw: {r['reasons']}. "
+                     f"It came up in a search for {r['search']}. I have not downloaded or run anything from it.\n```")
+    return "\n\n".join(parts)
+
+
+def open_issues(session, repository, owner, rows, today):
+    """Tell the owner about new flags. Assigning the issue to them is what sends the email."""
+    for start in range(0, len(rows), PER_ISSUE):
+        batch = rows[start:start + PER_ISSUE]
+        response = session.post(f"{API}/repos/{repository}/issues", timeout=60, json={
+            "title": f"{len(batch)} new flagged repositories, {today}", "body": issue_body(batch),
+            "assignees": [owner]})
+        response.raise_for_status()
 
 
 def results_page(flags, examined, waiting, today):
@@ -180,11 +213,14 @@ def main():
     since = (dt.date.today() - dt.timedelta(days=DAYS_BACK)).isoformat()
     flags, seen = read_rows(FLAGS), read_rows(SEEN)
     recheck(session, flags, today)
+    known = set(flags)
     examined, waiting = screen_new(session, candidates(session, since), flags, seen, today)
     write_rows(FLAGS, FLAG_FIELDS, flags)
     write_rows(SEEN, SEEN_FIELDS, seen)
     with open(RESULTS, "w") as handle:
         handle.write(results_page(flags, examined, waiting, today))
+    open_issues(session, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REPOSITORY_OWNER"],
+                [flags[name] for name in sorted(set(flags) - known)], today)
     print(f"examined {examined}, waiting {waiting}, flagged in total {len(flags)}")
 
 
