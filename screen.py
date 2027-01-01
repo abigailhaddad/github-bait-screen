@@ -100,7 +100,7 @@ def is_code(path):
     return not (name.endswith(BINARY) or name.endswith(NOT_CODE) or name in NOT_CODE_NAMES)
 
 
-def reasons(paths, assets, readme, title):
+def reasons(paths, assets, readme, title, name):
     """Why a repository is flagged. An empty list means it is not. Any source code at all clears it."""
     if any(is_code(path) for path in paths):
         return []
@@ -110,7 +110,9 @@ def reasons(paths, assets, readme, title):
         out.append(f"no source code, {len(files)} program or archive file(s)")
     if BAIT.search(title) and any(a.lower().endswith(BINARY) for a in assets):
         out.append("no source code, program or archive in releases")
-    if LINK.search(readme):
+    # A link to its own releases is judged by the releases rule above, not this one.
+    own = f"github.com/{name}/releases/".lower()
+    if any(own not in link.lower() for link in LINK.findall(readme)):
         out.append("no source code, README links to a program or archive")
     return out
 
@@ -163,7 +165,7 @@ def screen_new(session, found, flags, seen, today):
     new = [(name, item) for name, item in found.items()
            if name not in flags and seen.get(name, {}).get("pushed_at") != item[1]["pushed_at"]]
     for name, (query, repo) in new[:NEW_PER_RUN]:
-        why = reasons(*contents(session, repo), f"{repo['name']} {repo['description'] or ''}")
+        why = reasons(*contents(session, repo), f"{repo['name']} {repo['description'] or ''}", name)
         seen[name] = {"repo": name, "pushed_at": repo["pushed_at"]}
         if not why:
             continue

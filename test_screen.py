@@ -7,22 +7,26 @@ import screen
 
 class Reasons(unittest.TestCase):
     def test_only_a_zip(self):
-        self.assertTrue(screen.reasons(["README.md", "setup.zip"], [], "", "tool"))
+        self.assertTrue(screen.reasons(["README.md", "setup.zip"], [], "", "tool", "a/b"))
 
     def test_release_only(self):
-        self.assertTrue(screen.reasons(["README.md"], ["Installer.exe"], "", "free robux"))
+        self.assertTrue(screen.reasons(["README.md"], ["Installer.exe"], "", "free robux", "a/b"))
 
     def test_readme_link_only(self):
-        self.assertTrue(screen.reasons(["README.md"], [], "[Download](https://example.invalid/a/b.rar)", "tool"))
+        self.assertTrue(screen.reasons(["README.md"], [], "[Download](https://example.invalid/a/b.rar)", "tool", "a/b"))
 
     def test_honest_looking_release_is_not_flagged(self):
-        self.assertEqual(screen.reasons(["README.md"], ["app.exe"], "", "my-app-releases"), [])
+        self.assertEqual(screen.reasons(["README.md"], ["app.exe"], "", "my-app-releases", "a/b"), [])
+
+    def test_link_to_own_releases_is_not_an_outside_link(self):
+        readme = "https://github.com/a/b/releases/latest/download/app.exe"
+        self.assertEqual(screen.reasons(["README.md"], ["app.exe"], readme, "my-app", "a/b"), [])
 
     def test_any_source_code_clears_it(self):
-        self.assertEqual(screen.reasons(["main.py", "setup.zip"], ["a.exe"], "", "free robux"), [])
+        self.assertEqual(screen.reasons(["main.py", "setup.zip"], ["a.exe"], "", "free robux", "a/b"), [])
 
     def test_readme_and_picture_only(self):
-        self.assertEqual(screen.reasons(["README.md", "a.png", "LICENSE"], [], "https://example.invalid/page", "free robux"), [])
+        self.assertEqual(screen.reasons(["README.md", "a.png", "LICENSE"], [], "https://example.invalid/page", "free robux", "a/b"), [])
 
 
 class Recheck(unittest.TestCase):
