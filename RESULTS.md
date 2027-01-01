@@ -2,7 +2,7 @@
 
 Last run 2027-01-01. 163 repositories examined this run, 0 waiting for the next one.
 
-**12 flagged so far: 12 still up, 0 gone or blocked.**
+**11 flagged so far: 11 still up, 0 gone or blocked.**
 
 These match the patterns in the README. Nobody has checked them, and some will be innocent. Don't download anything from them. A repository that is gone may have been removed by its owner, not GitHub.
 
@@ -20,7 +20,6 @@ These match the patterns in the README. Nobody has checked them, and some will b
 | `alberto559-cyber/VODKA-FOR-GTA-6-V.0.8.1` | "gta 6" download | no source code, 1 program or archive file(s) | 2026-12-24 | 2027-01-01 |
 | `ajokdfajnoadf/fgadifgkadf789` | "free robux" | no source code, 1 program or archive file(s) | 2024-11-21 | 2027-01-01 |
 | `Vonsek/gta5-to-gta6-asset-converter` | "gta 6" download | no source code, program or archive in releases | 2018-12-03 | 2027-01-01 |
-| `RedhaZid35/Nitrogen-generator-unit---S7-1500` | "nitro generator" | no source code, 1 program or archive file(s) | 2021-08-05 | 2027-01-01 |
 | `INTJ2k/Dockside` | "gta vi" download | no source code, README links to a program or archive | 2025-06-05 | 2027-01-01 |
 
 ## Gone or blocked

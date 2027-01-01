@@ -28,7 +28,7 @@ SEARCHES = [
     'minecraft hacked client download in:name,description',
     'keygen download in:name,description',
     'activator windows office download in:name,description',
-    '"nitro generator" in:name,description',
+    '"discord nitro" free in:name,description',
     '"free skins" download in:name,description',
 ]
 # A repository that only offers releases is often honest, so it needs one of these in its name or description.
