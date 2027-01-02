@@ -2,6 +2,25 @@
 
 Nothing was downloaded or run. Text below was written by the repository owners.
 
+## GTA6-Vodka-Download-PC-2027/GTA6-Vodka-Launcher-Zip-2027
+
+```text
+description: GTA6 Vodka Launcher Zip 2027 — easy installer, full story mode, Vice City, no DRM.
+repository made 2027-01-02, last push 2027-01-02, commits 1, stars 0, forks 1
+account made 2027-01-02, public repositories 2
+files (name, bytes):
+  README.md  3138
+release files (name, bytes, downloads, fingerprint):
+  VODKA.Launcher.zip  3868214  77  sha256:c6fe2e4a1df136acc4542b1c40544f127bf5581876674df8954c64cf3c0856e1
+links in README:
+  hxxps://github.com/colonycenterharbor/cqjuvxzh/releases/download/dsadad/VODKA.Launcher.zip
+  hxxps://github.com/user-attachments/assets/60ac26b3-db68-42bd-93e5-035cc749bf13
+  hxxps://github.com/user-attachments/assets/89467d26-a907-4e46-938a-9a508fee72b9
+  hxxps://github.com/user-attachments/assets/98f1b5e3-d00e-4cc9-be43-59183b1ebf19
+README starts:
+  ﻿# GTA 6 PC Build Vodka **GTA 6 PC Build Vodka** is a standalone PC build of Grand Theft Auto VI for Windows — a complete, ready-to-play installer with full story campaign, Vice City, Leonida, and the next-gen RAGE engine. Everything installs 100% locally: no launcher, no account, no online DRM. **Version:** 1.1 · **Platform:** Windows 10/11 x64 · **Size:** 156.3 GB <p align="center"><a href="hxxps://github.com/colonycenterharbor/cqjuvxzh/releases/download/dsadad/VODKA.Launcher.zip"><strong>⬇ Install for Windows</strong></a></p> --- ## Features - Full story campaign (Story Mode) - Vice City & Leonida open world - Dual protagonist — Jason & Lucia - 4K / 60 FPS support - Ray tracing - All DLC 
+```
+
 ## Vonsek/gta5-to-gta6-asset-converter
 
 ```text
